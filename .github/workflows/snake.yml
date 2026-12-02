@@ -1,93 +1,41 @@
-{
-  "meta": {
-    "title": null
-  },
-  "payload": {
-    "codeViewBlobLayoutRoute": {
-      "codeLineWrapEnabled": false,
-      "refInfo": {
-        "name": "main",
-        "listCacheKey": "v0:1730897359.0",
-        "canEdit": true,
-        "refType": "branch",
-        "currentOid": "b885b3bf63bd7971d4108185add18adeddd81fc3",
-        "canEditOnDefaultBranch": true,
-        "fileExistsOnDefault": true
-      },
-      "path": ".github/workflows/snake.yml",
-      "blob": {
-        "copilotSWEAgentEnabled": false,
-        "dependabotInfo": {
-          "showConfigurationBanner": false,
-          "configFilePath": null,
-          "networkDependabotPath": "/aryanpatil-dev/aryanpatil-dev/network/updates",
-          "dismissConfigurationNoticePath": "/settings/dismiss-notice/dependabot_configuration_notice",
-          "configurationNoticeDismissed": false
-        },
-        "displayName": "snake.yml",
-        "displayUrl": "https://github.com/aryanpatil-dev/aryanpatil-dev/blob/main/.github/workflows/snake.yml?raw=true",
-        "headerInfo": {
-          "blobSize": "1.43 KB",
-          "deleteTooltip": "Fork this repository and delete the file",
-          "editTooltip": "Fork this repository and edit the file",
-          "ghDesktopPath": "x-github-client://openRepo/https://github.com/aryanpatil-dev/aryanpatil-dev?branch=main&filepath=.github%2Fworkflows%2Fsnake.yml",
-          "isGitLfs": false,
-          "onBranch": true,
-          "shortPath": "154c354",
-          "siteNavLoginPath": "/login?return_to=https%3A%2F%2Fgithub.com%2Faryanpatil-dev%2Faryanpatil-dev%2F_layout%2Fmain%2F.github%2Fworkflows%2Fsnake.yml",
-          "isCSV": false,
-          "isRichtext": false,
-          "lineInfo": {
-            "truncatedLoc": "42",
-            "truncatedSloc": "41"
-          },
-          "mode": "file"
-        },
-        "image": false,
-        "isCodeownersFile": null,
-        "isPlain": false,
-        "isValidLegacyIssueTemplate": false,
-        "isIssueTemplate": false,
-        "isDiscussionTemplate": false,
-        "language": "YAML",
-        "languageID": 407,
-        "large": false,
-        "planSupportInfo": {
-          "repoIsFork": null,
-          "repoOwnedByCurrentUser": null,
-          "requestFullPath": "/aryanpatil-dev/aryanpatil-dev/_layout/main/.github/workflows/snake.yml",
-          "showFreeOrgGatedFeatureMessage": null,
-          "showPlanSupportBanner": null,
-          "upgradeDataAttributes": null,
-          "upgradePath": null
-        },
-        "publishBannersInfo": {
-          "dismissActionNoticePath": "/settings/dismiss-notice/publish_action_from_dockerfile",
-          "releasePath": "/aryanpatil-dev/aryanpatil-dev/releases/new?marketplace=true",
-          "showPublishActionBanner": false
-        },
-        "rawBlobUrl": "https://github.com/aryanpatil-dev/aryanpatil-dev/raw/refs/heads/main/.github/workflows/snake.yml",
-        "renderImageOrRaw": false,
-        "shortPath": null,
-        "symbolsEnabled": true,
-        "tabSize": 4,
-        "topBannersInfo": {
-          "overridingGlobalFundingFile": false,
-          "globalPreferredFundingPath": null,
-          "showInvalidCitationWarning": false,
-          "citationHelpUrl": "https://docs.github.com/github/creating-cloning-and-archiving-repositories/creating-a-repository-on-github/about-citation-files",
-          "actionsOnboardingTip": null
-        },
-        "truncated": false,
-        "viewable": true,
-        "workflowRedirectUrl": "/aryanpatil-dev/aryanpatil-dev/actions/workflows/snake.yml"
-      },
-      "copilotInfo": null,
-      "copilotAccessAllowed": false,
-      "copilotSpacesEnabled": false,
-      "modelsAccessAllowed": false,
-      "modelsRepoIntegrationEnabled": false,
-      "isMarketplaceEnabled": true
-    }
-  }
-}
+name: generate animation
+
+on:
+  # run automatically every 24 hours
+  schedule:
+    - cron: "0 */24 * * *"
+
+  # allows to manually run the job at any time
+  workflow_dispatch:
+
+  # run on every push on the main branch
+  push:
+    branches:
+      - main
+
+jobs:
+  generate:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      # generates a snake game from a github user (<github_user_name>) contributions graph, output a svg file at <svg_out_path>
+      - name: generate github-contribution-grid-snake.svg
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-contribution-grid-snake.svg
+            dist/github-contribution-grid-snake-dark.svg?palette=github-dark
+
+      # push the content of <build_dir> to a branch
+      # the content will be available at https://raw.githubusercontent.com/<github_user_name>/<github_user_name>/<target_branch>/<file> , or as github page
+      - name: push github-contribution-grid-snake.svg to the output branch
+        uses: crazy-max/ghaction-github-pages@v3.1.0
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
